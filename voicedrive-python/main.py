@@ -146,6 +146,16 @@ class RootUI(BoxLayout):
             self.label("Storage unavailable: " + str(exc), dp(60), (1,.5,.45,1))
             self.status = "Storage access failed"
 
+    def prune_restricted_dirs(self, base, dirs, root):
+        # os.walk provides immediate child names; compare their full relative paths.
+        kept = []
+        for name in dirs:
+            relative = os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")
+            if relative in ("Android/data", "Android/obb"):
+                continue
+            kept.append(name)
+        dirs[:] = kept
+
     def scan_files(self):
         if not self.has_access():
             return
@@ -155,7 +165,7 @@ class RootUI(BoxLayout):
             count = total = 0
             largest = []
             for base, dirs, files in os.walk(root):
-                dirs[:] = [d for d in dirs if d not in ("Android/data", "Android/obb")]
+                self.prune_restricted_dirs(base, dirs, root)
                 for name in files:
                     path = os.path.join(base, name)
                     try:
@@ -183,7 +193,7 @@ class RootUI(BoxLayout):
         def worker():
             seen, duplicates = {}, []
             for base, dirs, files in os.walk(root):
-                dirs[:] = [d for d in dirs if d not in ("Android/data", "Android/obb")]
+                self.prune_restricted_dirs(base, dirs, root)
                 for name in files:
                     path = os.path.join(base, name)
                     try:
