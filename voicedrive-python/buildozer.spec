@@ -5,7 +5,7 @@ package.domain = org.voicedrive
 source.dir = .
 source.include_exts = py,kv,png,jpg,atlas,txt,md
 version = 1.0.0
-requirements = python3,kivy==2.3.0,pyjnius
+requirements = python3,kivy==2.3.2,pyjnius
 orientation = portrait
 fullscreen = 0
 android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE
