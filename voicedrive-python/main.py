@@ -122,16 +122,31 @@ class RootUI(BoxLayout):
             return True
         try:
             from jnius import autoclass
-            Env = autoclass("android.os.Environment")
-            if Env.isExternalStorageManager():
-                return True
             Activity = autoclass("org.kivy.android.PythonActivity").mActivity
-            Intent = autoclass("android.content.Intent")
-            Uri = autoclass("android.net.Uri")
-            intent = Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION")
-            intent.setData(Uri.parse("package:" + Activity.getPackageName()))
-            Activity.startActivity(intent)
-            self.status = "Settings में VoiceDrive को file access दें और वापस आएँ"
+            Build = autoclass("android.os.Build")
+            if Build.VERSION.SDK_INT >= 30:
+                Env = autoclass("android.os.Environment")
+                if Env.isExternalStorageManager():
+                    return True
+                Intent = autoclass("android.content.Intent")
+                Uri = autoclass("android.net.Uri")
+                intent = Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION")
+                intent.setData(Uri.parse("package:" + Activity.getPackageName()))
+                Activity.startActivity(intent)
+                self.status = "Settings में VoiceDrive को All files access दें, फिर वापस आकर Scan दोबारा दबाएँ"
+                return False
+
+            # Android 6–10 use the normal runtime storage permission flow.
+            PackageManager = autoclass("android.content.pm.PackageManager")
+            read_ok = Activity.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE") == PackageManager.PERMISSION_GRANTED
+            write_ok = Activity.checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE") == PackageManager.PERMISSION_GRANTED
+            if read_ok and write_ok:
+                return True
+            Activity.requestPermissions(
+                ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"],
+                1001
+            )
+            self.status = "Storage permission दें, फिर Scan दोबारा दबाएँ"
         except Exception as exc:
             self.status = "Permission error: " + str(exc)
         return False
