@@ -31,11 +31,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev libsqlite3-dev
-      - name: Install Buildozer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Buildozer in Python 3.12 virtual environment
         run: |
-          python3 -m pip install --user --upgrade pip
-          python3 -m pip install --user buildozer==1.5.0 Cython==3.1.2
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          python -m venv "$RUNNER_TEMP/voicedrive-venv"
+          "$RUNNER_TEMP/voicedrive-venv/bin/python" -m pip install --upgrade pip setuptools
+          "$RUNNER_TEMP/voicedrive-venv/bin/python" -m pip install buildozer==1.5.0 Cython==0.29.34
+          echo "$RUNNER_TEMP/voicedrive-venv/bin" >> "$GITHUB_PATH"
       - name: Build debug APK
         run: |
           cd voicedrive-python
